@@ -268,12 +268,54 @@
 <script>
 const cover=document.getElementById('cover');
 let ambientStarted=false;
+let ambientContext=null;
+let ambientMaster=null;
+let ambientTimer=null;
 function startAmbient(){
-  const music=document.getElementById('bgSong');
-  if(!music)return;
-  music.volume=0.8;
-  music.currentTime=0;
-  music.play().catch(error=>console.info('The song file is not available yet or playback was blocked.',error));
+  if(ambientStarted)return;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  try{
+    ambientContext=new AudioEngine();
+    ambientContext.resume();
+    ambientMaster=ambientContext.createGain();
+    ambientMaster.gain.value=0.16;
+    ambientMaster.connect(ambientContext.destination);
+    ambientStarted=true;
+    // Original gentle romantic melody — generated in the browser, no missing MP3 needed.
+    const melody=[659.25,587.33,523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,587.33,659.25,587.33,523.25];
+    const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+    function playCycle(){
+      if(!ambientContext||ambientContext.state==='closed')return;
+      const now=ambientContext.currentTime;
+      melody.forEach((freq,i)=>{
+        const start=now+i*0.48;
+        const osc=ambientContext.createOscillator();
+        const gain=ambientContext.createGain();
+        const pan=ambientContext.createStereoPanner?ambientContext.createStereoPanner():null;
+        osc.type='sine';osc.frequency.setValueAtTime(freq,start);
+        gain.gain.setValueAtTime(0.0001,start);
+        gain.gain.exponentialRampToValueAtTime(0.22,start+0.055);
+        gain.gain.exponentialRampToValueAtTime(0.0001,start+0.42);
+        osc.connect(gain);
+        if(pan){pan.pan.value=(i%2===0?-0.18:0.18);gain.connect(pan);pan.connect(ambientMaster)}else gain.connect(ambientMaster);
+        osc.start(start);osc.stop(start+0.44);
+      });
+      chords[now?Math.floor(Date.now()/8000)%chords.length:0].forEach((freq,j)=>{
+        const start=now;
+        const osc=ambientContext.createOscillator();
+        const gain=ambientContext.createGain();
+        osc.type='triangle';osc.frequency.value=freq/2;
+        gain.gain.setValueAtTime(0.0001,start);
+        gain.gain.linearRampToValueAtTime(0.035,start+0.7);
+        gain.gain.setValueAtTime(0.035,start+5.8);
+        gain.gain.linearRampToValueAtTime(0.0001,start+7.5);
+        osc.connect(gain);gain.connect(ambientMaster);osc.start(start);osc.stop(start+7.6);
+      });
+    }
+    playCycle();
+    ambientTimer=window.setInterval(playCycle,8000);
+  }catch(error){console.info('Browser audio could not start.',error)}
 }
 document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient();setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
 document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient()});
@@ -286,6 +328,6 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 window.addEventListener('scroll',()=>{const d=document.documentElement;const max=d.scrollHeight-d.clientHeight;document.getElementById('progress').style.width=(max>0?d.scrollTop/max*100:0)+'%'},{passive:true});
 </script>
-<audio id="bgSong" src="song.mp3" preload="auto" loop></audio>
+
 </body>
 </html>
