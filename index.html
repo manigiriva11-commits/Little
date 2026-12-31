@@ -46,6 +46,7 @@
   <h2>This little<br>universe is <span>yours.</span></h2>
   <p class="hero-sub">One page, one letter, a few promises, and all the good things I hope the next year brings your way.</p>
   <div class="hero-meta"><i></i> Giriva <i></i> Thaenmozhi <i></i></div>
+<div style="margin-top:28px"><a href="#animeScene" style="display:inline-block;border:1px solid #ffb8d277;border-radius:999px;padding:12px 17px;text-decoration:none;color:#ffd9e7;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:#ffffff08">Meet our anime characters ↓</a></div>
 </div><div class="scroll-note">There's more below<span>↓</span></div></header>
 <main>
 <section class="section"><div class="wrap reveal"><div class="chapter">01 — Before the clock turns</div><div class="thin-line"></div><div class="split"><div><h3>Not just another<br>New Year <em>message.</em></h3><p class="copy">I could have sent a simple “Happy New Year” and left it there. But I wanted to make something you could open, scroll through, and keep as a little reminder. So this page is my way of saying: you matter to me, and I wanted to put some effort into telling you that.</p></div><aside class="stat-card"><div class="script">A little note,</div><div class="memory-date">for you.</div><div class="date-label">Made by Giriva · 2027</div><p>No borrowed photos. No made-up memories. Just a page made around the words I wanted you to read.</p></aside></div></div></section>
@@ -58,7 +59,7 @@
 <section class="section"><div class="wrap reveal"><div class="chapter">08 — A wish with your name on it</div><div class="thin-line"></div><div class="wish-box"><div class="wish-star">✦</div><h3 style="margin-top:18px">A small wish<br><em>for your 2027.</em></h3><p class="wish-text hidden" id="wishText">May this year bring you a calmer mind, good health, genuine happiness, kind people, opportunities that excite you, and strength for the days that feel difficult. May you be proud of how far you've come, and hopeful about everything still waiting for you.</p><button class="soft-btn" id="wishBtn">Tap to open your wish ✧</button></div></div></section>
 <section class="section center"><div class="wrap reveal"><div class="chapter">09 — One last thing</div><div class="thin-line"></div><h3>You don't need<br>to be <em>perfect.</em></h3><p class="copy">You just need room to be yourself, people who respect that, and days that give you reasons to smile. I hope 2027 brings you more of all three.</p><button class="soft-btn" id="heartBtn">Send a little sparkle ♡</button></div></section>
 
-<section class="section"><div class="wrap reveal"><div class="chapter">10 — A little anime world</div><div class="thin-line"></div><h3>Under the same<br><em>quiet sky.</em></h3><p class="copy">A little anime-inspired scene added to our page — moonlight, stars, and two characters looking toward the same horizon. This is an original decorative illustration, not a real memory.</p>
+<section class="section" id="animeScene"><div class="wrap reveal"><div class="chapter">10 — A little anime world</div><div class="thin-line"></div><h3>Under the same<br><em>quiet sky.</em></h3><p class="copy">A little anime-inspired scene added to our page — moonlight, stars, and two characters looking toward the same horizon. This is an original decorative illustration, not a real memory.</p>
 <div class="anime-stage" id="animeStage"><div class="anime-sky"><div class="anime-stars"></div><div class="anime-moon"></div></div>
 <svg class="anime-art" viewBox="0 0 720 440" role="img" aria-label="Original anime-inspired illustration of two characters standing beneath a moonlit sky" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="coatA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#53658d"/><stop offset="1" stop-color="#252b50"/></linearGradient><linearGradient id="coatB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d77a9f"/><stop offset="1" stop-color="#70466e"/></linearGradient><linearGradient id="hairA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#46314f"/><stop offset="1" stop-color="#171528"/></linearGradient><linearGradient id="hairB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#56334e"/><stop offset="1" stop-color="#20182f"/></linearGradient></defs>
@@ -96,8 +97,40 @@
 <footer class="footer">Made with care · 31 December 2026 / 2027</footer>
 <script>
 const cover=document.getElementById('cover');
-document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');const music=document.getElementById('bgSong');music.volume=0.65;music.play().catch(()=>{});setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
-document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');const music=document.getElementById('bgSong');music.volume=0.65;music.play().catch(()=>{})});
+let ambientStarted=false;
+function startAmbient(){
+  if(ambientStarted)return;
+  ambientStarted=true;
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    const ctx=new AudioCtx();
+    const master=ctx.createGain();
+    master.gain.setValueAtTime(0.0001,ctx.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.045,ctx.currentTime+2.5);
+    master.connect(ctx.destination);
+    const notes=[261.63,329.63,392.00,493.88,392.00,329.63,293.66,349.23];
+    let index=0;
+    function playNote(){
+      if(ctx.state==='closed')return;
+      const now=ctx.currentTime;
+      const osc=ctx.createOscillator();
+      const tone=ctx.createGain();
+      osc.type='sine';
+      osc.frequency.value=notes[index%notes.length];
+      tone.gain.setValueAtTime(0.0001,now);
+      tone.gain.exponentialRampToValueAtTime(0.16,now+0.25);
+      tone.gain.exponentialRampToValueAtTime(0.0001,now+1.65);
+      osc.connect(tone);tone.connect(master);
+      osc.start(now);osc.stop(now+1.7);
+      index++;
+    }
+    playNote();
+    window.setInterval(playNote,1250);
+  }catch(error){console.info('Ambient audio could not start on this browser.',error);}
+}
+document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient();setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
+document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient()});
 document.getElementById('wishBtn').addEventListener('click',()=>{document.getElementById('wishText').classList.remove('hidden');document.getElementById('wishBtn').textContent='A wish, just for you ♡'});
 document.getElementById('heartBtn').addEventListener('click',()=>sprinkle(35));
 document.getElementById('petalBtn').addEventListener('click',()=>{const stage=document.getElementById('animeStage');for(let i=0;i<24;i++){setTimeout(()=>{const p=document.createElement('span');p.className='anime-petal';p.textContent=['✿','❀','♡','✦'][Math.floor(Math.random()*4)];p.style.left=Math.random()*95+'%';p.style.setProperty('--drift',(Math.random()*140-70)+'px');p.style.animationDuration=(4+Math.random()*3)+'s';stage.appendChild(p);setTimeout(()=>p.remove(),7500)},i*90)}});
