@@ -17,7 +17,7 @@
 .anime-sky{position:absolute;inset:0;overflow:hidden}
 .anime-moon{position:absolute;right:12%;top:10%;width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#fff0d4,#f4c9dc);box-shadow:0 0 38px #ffd9e477,0 0 90px #ffb8d21c}
 .anime-stars{position:absolute;inset:0;background-image:radial-gradient(#fff4d9 1px,transparent 1.8px),radial-gradient(#ffbedb 1px,transparent 1.8px),radial-gradient(#e2d2ff 1px,transparent 1.8px);background-size:83px 71px,127px 111px,173px 139px;background-position:9px 11px,42px 27px,80px 5px;opacity:.75}
-.mini-anime{width:min(100%,260px);height:165px;overflow:hidden;position:relative;margin:22px 0 30px;border:1px solid #ffb8d222;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#4b284e,#171124 75%)}.mini-anime svg{display:block;width:100%;height:220px;position:absolute;top:-12px;left:0}.mini-anime-right{margin-left:auto}.mini-anime-left{margin-right:auto}@media(min-width:650px){.mini-anime{width:290px;height:185px}.mini-anime svg{height:245px}}.anime-art{position:absolute;z-index:1;left:0;right:0;top:20px;bottom:auto;display:block;width:100%;height:390px;min-height:0;overflow:visible}
+.mini-anime{width:min(100%,300px);height:190px;overflow:hidden;position:relative;margin:26px 0 34px;border:1px solid #ffb8d266;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#714064 0%,#39203f 52%,#171124 100%);box-shadow:0 12px 35px #0003}.mini-anime svg{display:block;width:100%;height:270px;position:absolute;top:-20px;left:0;overflow:visible}.mini-anime-right{margin-left:auto}.mini-anime-left{margin-right:auto}@media(min-width:650px){.mini-anime{width:320px;height:210px}.mini-anime svg{height:300px}}.anime-art{position:absolute;z-index:1;left:0;right:0;top:20px;bottom:auto;display:block;width:100%;height:390px;min-height:0;overflow:visible}
 .anime-caption{position:relative;z-index:2;padding:24px;text-align:center}
 .anime-caption .chapter{color:#ffe0b2}
 .anime-caption h4{font:500 clamp(1.7rem,5vw,2.6rem)/1.1 'Playfair Display',serif;margin:10px 0;color:#fff1f6}
@@ -239,32 +239,11 @@
 const cover=document.getElementById('cover');
 let ambientStarted=false;
 function startAmbient(){
-  if(ambientStarted)return;
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)return;
-  try{
-    const ctx=new AudioCtx();
-    const master=ctx.createGain();
-    master.gain.value=0.12;
-    master.connect(ctx.destination);
-    const notes=[261.63,329.63,392.00,493.88,392.00,329.63,293.66,349.23];
-    let index=0;
-    const playNote=()=>{
-      const now=ctx.currentTime;
-      const osc=ctx.createOscillator();
-      const gain=ctx.createGain();
-      osc.type='triangle';
-      osc.frequency.setValueAtTime(notes[index%notes.length],now);
-      gain.gain.setValueAtTime(0.0001,now);
-      gain.gain.exponentialRampToValueAtTime(0.18,now+0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001,now+1.1);
-      osc.connect(gain);gain.connect(master);
-      osc.start(now);osc.stop(now+1.15);
-      index++;
-    };
-    const resume=ctx.state==='suspended'?ctx.resume():Promise.resolve();
-    resume.then(()=>{ambientStarted=true;playNote();window.setInterval(playNote,900)}).catch(()=>{});
-  }catch(error){console.info('Ambient audio could not start on this browser.',error);}
+  const music=document.getElementById('bgSong');
+  if(!music)return;
+  music.volume=0.8;
+  music.currentTime=0;
+  music.play().catch(error=>console.info('The song file is not available yet or playback was blocked.',error));
 }
 document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient();setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
 document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient()});
