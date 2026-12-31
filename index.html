@@ -57,11 +57,21 @@
 @keyframes anime-sway-right{0%,100%{translate:0 0;rotate:0deg}50%{translate:5px -5px;rotate:.7deg}}
 @media(max-width:480px){.mini-anime{width:min(96%,300px);height:180px}.mini-anime svg{height:250px}.mini-anime-v3{margin-left:4%}.mini-anime-v4{margin-right:2%}}
 
+
+/* Mobile and interaction fixes */
+.nav-actions{display:flex;align-items:center;gap:14px}
+.sound-btn{border:1px solid #ffb8d255;border-radius:999px;padding:8px 11px;background:#ffffff08;color:var(--pink);font-size:9px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.sound-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.anime-petal{position:absolute;top:-24px;z-index:5;pointer-events:none;color:#ffd5e6;font-size:20px;text-shadow:0 0 12px #ffb8d255;animation:petal-fall 5s ease-in forwards}
+@keyframes petal-fall{0%{transform:translate3d(0,-20px,0) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--drift,30px),480px,0) rotate(300deg);opacity:0}}
+@media(max-width:430px){.nav{padding:14px 12px;font-size:8px;letter-spacing:.1em}.nav strong{font-size:9px;letter-spacing:.06em}.nav-actions{gap:7px}.sound-btn{font-size:8px;padding:7px 8px}.nav a{font-size:8px;letter-spacing:.07em}.anime-stage{min-height:390px}.anime-caption{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.anime-petal{animation-duration:.01ms!important}}
+
 </style>
 </head>
 <body class="locked">
 <div class="noise"></div><div class="progress" id="progress"></div>
-<nav class="nav"><strong>GIRIVA 🤍 THAENMOZHI</strong><a href="#start" id="navLink">A little universe ↘</a></nav>
+<nav class="nav"><strong>GIRIVA 🤍 THAENMOZHI</strong><div class="nav-actions"><button type="button" id="soundBtn" class="sound-btn" aria-label="Turn music off" aria-pressed="true">♫ Sound on</button><a href="#start" id="navLink">A little universe ↘</a></div></nav>
 <div class="cover" id="cover" role="dialog" aria-label="New Year surprise opening">
   <div class="cover-orb"></div><div class="cover-content">
     <div class="eyebrow">A little surprise · 2027</div>
@@ -263,62 +273,59 @@
 <div class="anime-caption"><div class="chapter">A small scene, made for this page</div><h4>Two hearts. One new chapter.</h4><p>Tap below to let a few petals drift across your screen.</p><button type="button" id="petalBtn">Let the petals fall ✦</button></div></div></div></section>
 
 </main>
-<footer class="finale"><div><div class="eyebrow">The beginning of another year</div><h3>Happy New<br><em>Year,</em><br>Thaenmozhi.</h3><p>May 2027 be gentle with you.<br>May good things find you.<br>And may you always make room for your own happiness.</p><div class="final-sign">— Giriva</div><button class="open-btn" id="replayBtn">Read this little universe again ↗</button></div></footer>
-<footer class="footer">Made with care · 31 December 2026 / 2027</footer>
-<script>
-const cover=document.getElementById('cover');
-let ambientStarted=false;
+<footer class="finale"><div><div class="eyebrow">The beginning of another year</div><h3>Happy New<br><em>Year,</em><br>Thaenmozhi.</h3><p>May 2027 be gentle with you.<br>May good things find you.<br>And may you always make room for your own happiness.</p><div class="final-sign">— Giriva</div><button class="open-btn" id="replayBtn">Read this little universe again ↗<let ambientStarted=false;
 let ambientContext=null;
 let ambientMaster=null;
 let ambientTimer=null;
-function startAmbient(){
-  if(ambientStarted)return;
+let soundEnabled=true;
+async function startAmbient(){
   const AudioEngine=window.AudioContext||window.webkitAudioContext;
-  if(!AudioEngine)return;
+  if(!AudioEngine){const b=document.getElementById('soundBtn');if(b)b.textContent='Audio unavailable';return;}
   try{
-    ambientContext=new AudioEngine();
-    ambientContext.resume();
-    ambientMaster=ambientContext.createGain();
-    ambientMaster.gain.value=0.16;
-    ambientMaster.connect(ambientContext.destination);
-    ambientStarted=true;
-    // Original gentle romantic melody — generated in the browser, no missing MP3 needed.
-    const melody=[659.25,587.33,523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,587.33,659.25,587.33,523.25];
-    const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
-    function playCycle(){
-      if(!ambientContext||ambientContext.state==='closed')return;
-      const now=ambientContext.currentTime;
-      melody.forEach((freq,i)=>{
-        const start=now+i*0.48;
-        const osc=ambientContext.createOscillator();
-        const gain=ambientContext.createGain();
-        const pan=ambientContext.createStereoPanner?ambientContext.createStereoPanner():null;
-        osc.type='sine';osc.frequency.setValueAtTime(freq,start);
-        gain.gain.setValueAtTime(0.0001,start);
-        gain.gain.exponentialRampToValueAtTime(0.22,start+0.055);
-        gain.gain.exponentialRampToValueAtTime(0.0001,start+0.42);
-        osc.connect(gain);
-        if(pan){pan.pan.value=(i%2===0?-0.18:0.18);gain.connect(pan);pan.connect(ambientMaster)}else gain.connect(ambientMaster);
-        osc.start(start);osc.stop(start+0.44);
-      });
-      chords[now?Math.floor(Date.now()/8000)%chords.length:0].forEach((freq,j)=>{
-        const start=now;
-        const osc=ambientContext.createOscillator();
-        const gain=ambientContext.createGain();
-        osc.type='triangle';osc.frequency.value=freq/2;
-        gain.gain.setValueAtTime(0.0001,start);
-        gain.gain.linearRampToValueAtTime(0.035,start+0.7);
-        gain.gain.setValueAtTime(0.035,start+5.8);
-        gain.gain.linearRampToValueAtTime(0.0001,start+7.5);
-        osc.connect(gain);gain.connect(ambientMaster);osc.start(start);osc.stop(start+7.6);
-      });
+    if(!ambientContext){
+      ambientContext=new AudioEngine();
+      ambientMaster=ambientContext.createGain();
+      ambientMaster.gain.value=0.11;
+      ambientMaster.connect(ambientContext.destination);
+      const melody=[659.25,587.33,523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,440,523.25,587.33,659.25,587.33,523.25];
+      const chords=[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
+      function playCycle(){
+        if(!ambientContext||ambientContext.state==='closed'||!soundEnabled)return;
+        const now=ambientContext.currentTime;
+        melody.forEach((freq,i)=>{
+          const t=now+i*0.48,osc=ambientContext.createOscillator(),gain=ambientContext.createGain();
+          const pan=ambientContext.createStereoPanner?ambientContext.createStereoPanner():null;
+          osc.type='sine';osc.frequency.setValueAtTime(freq,t);
+          gain.gain.setValueAtTime(0.0001,t);gain.gain.exponentialRampToValueAtTime(0.13,t+0.07);gain.gain.exponentialRampToValueAtTime(0.0001,t+0.43);
+          osc.connect(gain);
+          if(pan){pan.pan.value=i%2===0?-0.15:0.15;gain.connect(pan);pan.connect(ambientMaster)}else gain.connect(ambientMaster);
+          osc.start(t);osc.stop(t+0.45);
+        });
+        chords[Math.floor(Date.now()/8000)%chords.length].forEach(freq=>{
+          const osc=ambientContext.createOscillator(),gain=ambientContext.createGain();
+          osc.type='triangle';osc.frequency.value=freq/2;
+          gain.gain.setValueAtTime(0.0001,now);gain.gain.linearRampToValueAtTime(0.018,now+0.8);gain.gain.setValueAtTime(0.018,now+5.5);gain.gain.linearRampToValueAtTime(0.0001,now+7.5);
+          osc.connect(gain);gain.connect(ambientMaster);osc.start(now);osc.stop(now+7.6);
+        });
+      }
+      ambientStarted=true;playCycle();ambientTimer=window.setInterval(playCycle,8000);
     }
-    playCycle();
-    ambientTimer=window.setInterval(playCycle,8000);
-  }catch(error){console.info('Browser audio could not start.',error)}
+    await ambientContext.resume();
+    ambientMaster.gain.setTargetAtTime(soundEnabled?0.11:0,ambientContext.currentTime,0.15);
+    const b=document.getElementById('soundBtn');
+    if(b){b.textContent=soundEnabled?'♫ Sound on':'♫ Sound off';b.setAttribute('aria-pressed',String(soundEnabled));b.setAttribute('aria-label',soundEnabled?'Turn music off':'Turn music on');}
+  }catch(error){console.info('Audio did not start; use the sound button to retry.',error);const b=document.getElementById('soundBtn');if(b)b.textContent='Tap for sound';}
+}
+function toggleSound(){
+  soundEnabled=!soundEnabled;
+  if(soundEnabled){startAmbient();return;}
+  if(ambientMaster&&ambientContext)ambientMaster.gain.setTargetAtTime(0,ambientContext.currentTime,0.12);
+  const b=document.getElementById('soundBtn');
+  if(b){b.textContent='♫ Sound off';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Turn music on');}
 }
 document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient();setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
 document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');startAmbient()});
+document.getElementById('soundBtn').addEventListener('click',toggleSound);
 document.getElementById('wishBtn').addEventListener('click',()=>{document.getElementById('wishText').classList.remove('hidden');document.getElementById('wishBtn').textContent='A wish, just for you ♡'});
 document.getElementById('heartBtn').addEventListener('click',()=>sprinkle(35));
 document.getElementById('petalBtn').addEventListener('click',()=>{const stage=document.getElementById('animeStage');for(let i=0;i<24;i++){setTimeout(()=>{const p=document.createElement('span');p.className='anime-petal';p.textContent=['✿','❀','♡','✦'][Math.floor(Math.random()*4)];p.style.left=Math.random()*95+'%';p.style.setProperty('--drift',(Math.random()*140-70)+'px');p.style.animationDuration=(4+Math.random()*3)+'s';stage.appendChild(p);setTimeout(()=>p.remove(),7500)},i*90)}});
