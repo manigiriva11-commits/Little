@@ -34,24 +34,14 @@
 .mini-anime svg{transform-origin:50% 88%;animation:anime-breathe 4.2s ease-in-out infinite}
 .mini-anime-v1{margin-left:2%;transform:rotate(-3deg) scale(.94);background:linear-gradient(145deg,#41234b,#9a4c73)}
 .mini-anime-v1 svg{filter:hue-rotate(5deg) saturate(1.24);animation:anime-sway-left 5s ease-in-out infinite}
-.mini-anime-v1 svg g:nth-of-type(1){transform:translate(25px,105px) rotate(-4deg)}
-.mini-anime-v1 svg g:nth-of-type(2){transform:translate(385px,88px) rotate(5deg)}
 .mini-anime-v2{margin-left:auto;margin-right:1%;transform:rotate(3deg) scale(1.04);background:linear-gradient(145deg,#243d56,#8b5279)}
 .mini-anime-v2 svg{filter:hue-rotate(115deg) saturate(1.35);animation:anime-sway-right 4.7s ease-in-out infinite}
-.mini-anime-v2 svg g:nth-of-type(1){transform:translate(35px,82px) rotate(6deg)}
-.mini-anime-v2 svg g:nth-of-type(2){transform:translate(405px,108px) rotate(-7deg)}
 .mini-anime-v3{margin-left:10%;transform:rotate(-1deg) scale(.98);background:linear-gradient(145deg,#51334b,#d18a9b)}
 .mini-anime-v3 svg{filter:hue-rotate(205deg) saturate(1.28);animation:anime-breathe 3.8s ease-in-out infinite}
-.mini-anime-v3 svg g:nth-of-type(1){transform:translate(15px,120px) rotate(-7deg)}
-.mini-anime-v3 svg g:nth-of-type(2){transform:translate(390px,78px) rotate(4deg)}
 .mini-anime-v4{margin-left:auto;margin-right:6%;transform:rotate(2deg) scale(1.02);background:linear-gradient(145deg,#263a58,#62416c)}
 .mini-anime-v4 svg{filter:hue-rotate(285deg) saturate(1.3);animation:anime-sway-right 5.3s ease-in-out infinite}
-.mini-anime-v4 svg g:nth-of-type(1){transform:translate(40px,90px) rotate(7deg)}
-.mini-anime-v4 svg g:nth-of-type(2){transform:translate(390px,116px) rotate(-5deg)}
 .mini-anime-v5{margin-left:3%;transform:rotate(-2deg) scale(.96);background:linear-gradient(145deg,#34254e,#a75e7c)}
 .mini-anime-v5 svg{filter:hue-rotate(45deg) saturate(1.35);animation:anime-sway-left 4.5s ease-in-out infinite}
-.mini-anime-v5 svg g:nth-of-type(1){transform:translate(28px,94px) rotate(-5deg)}
-.mini-anime-v5 svg g:nth-of-type(2){transform:translate(402px,96px) rotate(6deg)}
 @keyframes anime-breathe{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes anime-sway-left{0%,100%{translate:0 0;rotate:0deg}50%{translate:-5px -4px;rotate:-.7deg}}
 @keyframes anime-sway-right{0%,100%{translate:0 0;rotate:0deg}50%{translate:5px -5px;rotate:.7deg}}
@@ -66,6 +56,37 @@
 @keyframes petal-fall{0%{transform:translate3d(0,-20px,0) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--drift,30px),480px,0) rotate(300deg);opacity:0}}
 @media(max-width:430px){.nav{padding:14px 12px;font-size:8px;letter-spacing:.1em}.nav strong{font-size:9px;letter-spacing:.06em}.nav-actions{gap:7px}.sound-btn{font-size:8px;padding:7px 8px}.nav a{font-size:8px;letter-spacing:.07em}.anime-stage{min-height:390px}.anime-caption{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){.anime-petal{animation-duration:.01ms!important}}
+
+
+/* Final visibility fix: keep both SVG characters inside each mini scene.
+   CSS transforms on the inner SVG groups replaced their original SVG positions,
+   which could push a character out of the clipped frame on phones. */
+.mini-anime{width:min(100%,340px);height:220px;overflow:hidden;position:relative}
+.mini-anime svg{width:100%;height:100%;top:0;left:0;object-fit:contain;transform-origin:center bottom}
+.mini-anime svg g{transform-box:view-box}
+.mini-anime-v1 svg{filter:hue-rotate(8deg) saturate(1.15)}
+.mini-anime-v2 svg{filter:hue-rotate(115deg) saturate(1.15)}
+.mini-anime-v3 svg{filter:hue-rotate(205deg) saturate(1.15)}
+.mini-anime-v4 svg{filter:hue-rotate(285deg) saturate(1.15)}
+.mini-anime-v5 svg{filter:hue-rotate(45deg) saturate(1.15)}
+.mini-anime-v1,.mini-anime-v3,.mini-anime-v5{margin-left:0;margin-right:auto}
+.mini-anime-v2,.mini-anime-v4{margin-left:auto;margin-right:0}
+.anime-art{width:100%;height:100%;top:0;left:0;right:0;bottom:0;object-fit:contain}
+.anime-stage{min-height:490px}
+.anime-stage .anime-sky{pointer-events:none}
+.anime-caption{padding-top:20px}
+@media(max-width:480px){
+ .mini-anime{width:min(100%,330px);height:205px;margin-top:22px;margin-bottom:28px}
+ .mini-anime svg{height:205px;top:0}
+ .anime-stage{min-height:455px}
+ .anime-art{height:330px;top:16px}
+ .anime-caption{padding:12px 14px 22px}
+}
+@media(min-width:650px){
+ .mini-anime{width:350px;height:230px}
+ .anime-stage{min-height:540px}
+ .anime-art{height:440px;top:8px}
+}
 
 </style>
 </head>
