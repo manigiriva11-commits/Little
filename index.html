@@ -96,8 +96,8 @@
 <footer class="footer">Made with care · 31 December 2026 / 2027</footer>
 <script>
 const cover=document.getElementById('cover');
-document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
-document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked')});
+document.getElementById('openBtn').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');const music=document.getElementById('bgSong');music.volume=0.65;music.play().catch(()=>{});setTimeout(()=>document.getElementById('start').scrollIntoView({behavior:'smooth'}),180);sprinkle(18)});
+document.getElementById('navLink').addEventListener('click',()=>{cover.classList.add('gone');document.body.classList.remove('locked');const music=document.getElementById('bgSong');music.volume=0.65;music.play().catch(()=>{})});
 document.getElementById('wishBtn').addEventListener('click',()=>{document.getElementById('wishText').classList.remove('hidden');document.getElementById('wishBtn').textContent='A wish, just for you ♡'});
 document.getElementById('heartBtn').addEventListener('click',()=>sprinkle(35));
 document.getElementById('petalBtn').addEventListener('click',()=>{const stage=document.getElementById('animeStage');for(let i=0;i<24;i++){setTimeout(()=>{const p=document.createElement('span');p.className='anime-petal';p.textContent=['✿','❀','♡','✦'][Math.floor(Math.random()*4)];p.style.left=Math.random()*95+'%';p.style.setProperty('--drift',(Math.random()*140-70)+'px');p.style.animationDuration=(4+Math.random()*3)+'s';stage.appendChild(p);setTimeout(()=>p.remove(),7500)},i*90)}});
@@ -107,5 +107,6 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 window.addEventListener('scroll',()=>{const d=document.documentElement;const max=d.scrollHeight-d.clientHeight;document.getElementById('progress').style.width=(max>0?d.scrollTop/max*100:0)+'%'},{passive:true});
 </script>
+<audio id="bgSong" src="song.mp3" preload="auto" loop></audio>
 </body>
 </html>
